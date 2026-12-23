@@ -457,57 +457,8 @@ class VirtualKeyboard(Gtk.Window):
         except (configparser.Error, IOError) as e:
             print(f"Warning: Could not write to config file ({e}). Changes will not be saved.")
 
-def install_kwin_rule():
-    import subprocess
-    import configparser
-
-    group = "bunnyskeyboard-rule"
-    config_file = os.path.expanduser("~/.config/kwinrulesrc")
-
-    config = configparser.ConfigParser()
-    config.optionxform = str
-    config.read(config_file)
-
-    existing_rules = []
-    if config.has_section("General") and config.has_option("General", "rules"):
-        existing_rules = [
-            rule.strip()
-            for rule in config.get("General", "rules").split(",")
-            if rule.strip()
-        ]
-
-    if group not in existing_rules:
-        existing_rules.insert(0, group)
-
-    commands = [
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", group, "--key", "Description", "bunnyskeyboard"],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", group, "--key", "wmclass", "bunnyskeyboard bunnyskeyboard"],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", group, "--key", "wmclassmatch", "1"],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", group, "--key", "wmclasscomplete", "true"],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", group, "--key", "types", "1"],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", group, "--key", "acceptfocus", "false"],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", group, "--key", "acceptfocusrule", "2"],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", group, "--key", "above", "true"],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", group, "--key", "aboverule", "2"],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", "General", "--key", "rules", ",".join(existing_rules)],
-        ["kwriteconfig6", "--file", "kwinrulesrc", "--group", "General", "--key", "count", str(len(existing_rules))],
-    ]
-
-    for cmd in commands:
-        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-    try:
-        subprocess.run(
-            ["qdbus-qt6", "org.kde.KWin", "/KWin", "reconfigure"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL
-        )
-    except FileNotFoundError:
-        pass
 
 if __name__ == "__main__":
-    install_kwin_rule()
-
     win = VirtualKeyboard()
     win.connect("destroy", Gtk.main_quit)
     win.connect("destroy", lambda w: win.save_settings())

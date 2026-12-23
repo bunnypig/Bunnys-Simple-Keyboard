@@ -1,0 +1,10 @@
+[bunnyskeyboard]
+Description=bunnyskeyboard
+wmclass=bunnyskeyboard bunnyskeyboard
+wmclassmatch=1
+wmclasscomplete=true
+types=1
+acceptfocus=false
+acceptfocusrule=2
+above=true
+aboverule=2
